@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ChillZone Task & Fitness Manager</title>
+  <meta name="description" content="Ultra-moderna Task & Fitness aplikacija - vse v eni datoteki.">
+  <style>
+    /* ---------- Variables ---------- */
+    :root{
+      --bg1: linear-gradient(135deg, #0f172a 0%, #001219 45%, #042331 100%);
+      --card: rgba(255,255,255,0.06);
+      --glass: rgba(255,255,255,0.04);
+      --accent: #6EE7B7;
+      --accent2: #60A5FA;
+      --muted: rgba(255,255,255,0.7);
+      --glass-border: rgba(255,255,255,0.06);
+      --glass-2: rgba(255,255,255,0.02);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    /* ---------- Basic ---------- */
+    html,body{height:100%;}
+    body{
+      margin:0;
+      min-height:100%;
+      background: var(--bg1);
+      color: #e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+    }
+
+    /* ---------- App Frame ---------- */
+    .app{
+      width:1100px;
+      max-width:96vw;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:18px;
+      box-shadow: 0 10px 40px rgba(2,6,23,0.6);
+      padding:18px;
+      display:grid;
+      grid-template-columns: 380px 1fr;
+      gap:18px;
+      border: 1px solid rgba(255,255,255,0.04);
+      overflow:hidden;
+    }
+
+    /* ---------- Left column ---------- */
+    .left{
+      padding:18px;
+      border-radius:12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid var(--glass-border);
+      min-height:520px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .logo{
+      width:54px;height:54px;border-radius:12px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      display:flex;align-items:center;justify-content:center;color:#012;
+      font-weight:700;box-shadow:0 6px 18px rgba(60,120,255,0.08);
+    }
+    h1{font-size:18px;margin:0}
+    .subtitle{font-size:13px;color:var(--muted);margin-top:4px}
+
+    .quote{
+      margin-top:8px;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+      border:1px solid rgba(255,255,255,0.03);
+      font-style:italic;color:#dffcf3;
+    }
+
+    /* ---------- Sections ---------- */
+    .panel{
+      background:var(--card);padding:10px;border-radius:10px;border:1px solid var(--glass-border);
+    }
+    .panel h3{margin:6px 0 10px 0;font-size:14px}
+
+    /* ---------- Fitness list ---------- */
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .tab{
+      padding:8px 10px;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,0.03);
+      cursor:pointer;font-size:13px;color:var(--muted)
+    }
+    .tab.active{background:linear-gradient(90deg, rgba(110,231,183,0.12), rgba(96,165,250,0.09));color:#eafff6;border:1px solid rgba(110,231,183,0.18)}
+
+    .exercise-list{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto;padding-right:6px}
+    .ex{
+      display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(0,0,0,0.12), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .ex .leftE{display:flex;align-items:center;gap:10px}
+    .ex-name{font-weight:600}
+    .ex-meta{font-size:12px;color:var(--muted)}
+
+    .btn{padding:8px 10px;border-radius:8px;border:none;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#001;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .btn.small{padding:6px 8px;font-size:13px}
+
+    /* ---------- Right column ---------- */
+    .right{
+      padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.015), transparent); border:1px solid rgba(255,255,255,0.03);
+      display:flex;flex-direction:column;gap:14px;
+    }
+
+    .top-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .search{
+      flex:1;display:flex;gap:10px;align-items:center;
+    }
+    input[type="text"], input[type="datetime-local"], input[type="number"]{
+      background:var(--glass-2);border:1px solid rgba(255,255,255,0.03);padding:10px;border-radius:8px;color:inherit;font-size:14px;
+    }
+
+    /* ---------- Tasks list ---------- */
+    .task-list{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow:auto;padding-right:6px;}
+    .task{
+      display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.02);
+    }
+    .check{
+      width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg, rgba(0,0,0,0.06), transparent);
+      cursor:pointer;border:1px solid rgba(255,255,255,0.03)
+    }
+    .task .info{flex:1}
+    .task .title{font-weight:700}
+    .task .meta{font-size:12px;color:var(--muted)}
+
+    .pill{
+      padding:6px 8px;border-radius:999px;font-size:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03)
+    }
+
+    /* ---------- Modal / presets ---------- */
+    .modal{
+      position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(0deg, rgba(0,0,0,0.45), rgba(0,0,0,0.45));z-index:80;
+    }
+    .modal.open{display:flex}
+    .modal-card{width:860px;max-width:95vw;background:linear-gradient(180deg,#02111a,#061826);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.04)}
+    .preset-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-height:420px;overflow:auto;padding:6px}
+
+    .preset{
+      padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);cursor:pointer;border:1px solid rgba(255,255,255,0.02)
+    }
+
+    /* ---------- small screens ---------- */
+    @media (max-width:980px){
+      .app{grid-template-columns:1fr; padding:12px}
+      .left{order:2}
+      .right{order:1}
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar{width:8px;height:8px}
+    ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.04);border-radius:8px}
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Task & Fitness Manager">
+    <!-- LEFT COL -->
+    <div class="left">
+      <div class="brand">
+        <div class="logo">CZ</div>
+        <div>
+          <h1>ChillZone Task & Fitness</h1>
+          <div class="subtitle">Organiziraj dneve, treniraj pametneje 💪</div>
+        </div>
+      </div>
+
+      <div class="quote panel" id="quote">"Majhne zmagce vsak dan — tvoja največja moč." — Začni danes.</div>
+
+      <div class="panel">
+        <h3>Fitness & Vadbe</h3>
+        <div class="tabs" id="tabs"></div>
+
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+          <input id="newExerciseName" type="text" placeholder="Dodaj novo vajo ali ime vadbe..." style="flex:1" />
+          <input id="newExerciseCal" type="number" placeholder="kcal" style="width:84px" />
+          <button class="btn small" id="addExerciseBtn">Dodaj</button>
+        </div>
+
+        <div class="exercise-list" id="exerciseList" aria-live="polite"></div>
+
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center;justify-content:space-between">
+          <div style="font-size:13px;color:var(--muted)">Po opravljeni vaji bo samodejno predlagana nova.</div>
+          <button class="btn ghost" id="shuffleWorkout">Predlagaj novo vadbo</button>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:auto">
+        <h3>TO-DO predlogi</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div style="flex:1">
+            <div style="font-size:13px;color:var(--muted)">Razišči vsakodnevna opravila!</div>
+            <div style="font-size:12px;color:var(--muted)">Klikni "To-Do predlogi" za predloge, hitro dodajanje v Task-e.</div>
+          </div>
+          <button class="btn" id="openPresets">TO-DO predlogi</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COL -->
+    <div class="right">
+      <div class="top-row">
+        <div style="display:flex;gap:12px;align-items:center">
+          <input id="searchTask" type="text" placeholder="Išči naloge..." />
+          <button class="btn ghost" id="clearAll">Počisti (lokalno)</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn" id="requestNotify">Omogoči obvestila</button>
+          <button class="btn" id="exportBtn">Shrani / Izvozi</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Dodaj novo nalogo</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="taskTitle" type="text" placeholder="Ime naloge ..." style="flex:1" />
+          <input id="taskDate" type="datetime-local" />
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+          <input id="taskNotes" type="text" placeholder="Kratek opis/opombe..." style="flex:1" />
+          <input id="taskDifficulty" type="number" min="1" max="100" value="30" style="width:100px" />
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:10px;justify-content:flex-end">
+          <button class="btn ghost" id="addQuickPreset">Dodaj iz predlog</button>
+          <button class="btn" id="addTaskBtn">Dodaj Task</button>
+        </div>
+      </div>
+
+      <div class="panel" style="flex:1;display:flex;flex-direction:column">
+        <h3>Tvoje Task-i</h3>
+        <div class="task-list" id="taskList" aria-live="polite"></div>
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px">
+          <div style="font-size:13px;color:var(--muted)">Pritisni kvačico za dokončanje — sistem lahko nato predlaga novo nalogo.</div>
+          <div>
+            <button class="btn ghost" id="removeDone">Odstrani dokončane</button>
+            <button class="btn ghost" id="importPresetsBtn">Uvozi predloge</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PRESETS MODAL -->
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0;color:#dffcf3">TO-DO predlogi</h3>
+        <div style="display:flex;gap:8px">
+          <button class="btn ghost" id="closeModal">Zapri</button>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;color:var(--muted)">Klikni kateri koli predlog, da ga dodaš kot Task.</div>
+
+      <div style="margin-top:12px" class="preset-grid" id="presetGrid">
+        <!-- populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================
+         Data models & persistence
+       ============================ */
+    const LS_KEYS = { TASKS: 'cz_tasks_v1', EX: 'cz_exercises_v1', QUOTE: 'cz_quote_v1' };
+
+    // Default exercises per category
+    const defaultCategories = {
+      'Roke': [
+        {name:'Push-ups (klasični)', kcal:8},
+        {name:'Biceps curl (dumbbell)', kcal:10},
+        {name:'Triceps dips', kcal:9}
+      ],
+      'Noge': [
+        {name:'Squats', kcal:12},
+        {name:'Lunges', kcal:10},
+        {name:'Calf raises', kcal:6}
+      ],
+      'Trebuh': [
+        {name:'Plank 1 min', kcal:5},
+        {name:'Crunches 30s', kcal:4},
+        {name:'Leg raises', kcal:6}
+      ],
+      'Hrbet': [
+        {name:'Superman', kcal:7},
+        {name:'Bent-over rows', kcal:11}
+      ],
+      'Kondicija': [
+        {name:'HIIT 10 min', kcal:120},
+        {name:'Burpees 2 min', kcal:50},
+        {name:'Jump rope 5 min', kcal:80}
+      ],
+      'Šport': [
+        {name:'Kolesarjenje 20 min', kcal:200},
+        {name:'Tek 20 min', kcal:220},
+        {name:'Plavanje 30 min', kcal:260}
+      ]
+    };
+
+    // Sample TO-DO presets
+    const presets = [
+      {title:'Pomivanje posode', notes:'Hitro, 10-15 min'},
+      {title:'Sesanje dnevne sobe', notes:'Pohištvo premakni, temeljito'},
+      {title:'Pranje perila', notes:'Loči barve, 40 min'},
+      {title:'Zunanji tek 20 min', notes:'Topla oblačila'},
+      {title:'Nakup živil', notes:'Mleko, kruh, zelenjava'},
+      {title:'Pospravi delovno mizo', notes:'Organiziraj kable'},
+      {title:'Zalij rože', notes:'Vrt ali balkonske rastline'},
+      {title:'Preveri e-pošto 15 min', notes:'Odgovori na nujne'}
+    ];
+
+    // Load or init
+    let tasks = JSON.parse(localStorage.getItem(LS_KEYS.TASKS) || '[]');
+    let exercises = JSON.parse(localStorage.getItem(LS_KEYS.EX) || 'null');
+    let savedQuote = localStorage.getItem(LS_KEYS.QUOTE) || '';
+
+    if(!exercises){
+      exercises = defaultCategories;
+      localStorage.setItem(LS_KEYS.EX, JSON.stringify(exercises));
+    }
+
+    /* ============================
+         UI refs
+       ============================ */
+    const tabsEl = document.getElementById('tabs');
+    const exerciseList = document.getElementById('exerciseList');
+    const addExerciseBtn = document.getElementById('addExerciseBtn');
+    const newExerciseName = document.getElementById('newExerciseName');
+    const newExerciseCal = document.getElementById('newExerciseCal');
+    const shuffleBtn = document.getElementById('shuffleWorkout');
+    const quoteEl = document.getElementById('quote');
+
+    const taskListEl = document.getElementById('taskList');
+    const addTaskBtn = document.getElementById('addTaskBtn');
+    const taskTitle = document.getElementById('taskTitle');
+    const taskDate = document.getElementById('taskDate');
+    const taskNotes = document.getElementById('taskNotes');
+    const taskDifficulty = document.getElementById('taskDifficulty');
+    const searchTask = document.getElementById('searchTask');
+    const removeDoneBtn = document.getElementById('removeDone');
+
+    const modal = document.getElementById('modal');
+    const presetGrid = document.getElementById('presetGrid');
+    const openPresets = document.getElementById('openPresets');
+    const closeModal = document.getElementById('closeModal');
+
+    const requestNotify = document.getElementById('requestNotify');
+    const exportBtn = document.getElementById('exportBtn');
+    const clearAll = document.getElementById('clearAll');
+
+    /* ============================
+         Utility helpers
+       ============================ */
+    function saveTasks(){ localStorage.setItem(LS_KEYS.TASKS, JSON.stringify(tasks)); }
+    function saveExercises(){ localStorage.setItem(LS_KEYS.EX, JSON.stringify(exercises)); }
+    function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+    function fmtDateLocal(dt){
+      if(!dt) return '';
+      const d = new Date(dt);
+      return d.toLocaleString();
+    }
+
+    /* ============================
+         Tabs & Exercises rendering
+       ============================ */
+    let activeCat = Object.keys(exercises)[0];
+
+    function renderTabs(){
+      tabsEl.innerHTML = '';
+      Object.keys(exercises).forEach(cat=>{
+        const b = document.createElement('button');
+        b.className = 'tab' + (cat===activeCat ? ' active' : '');
+        b.textContent = cat;
+        b.onclick = ()=>{ activeCat = cat; renderTabs(); renderExercises(); }
+        tabsEl.appendChild(b);
+      });
+    }
+
+    function renderExercises(){
+      exerciseList.innerHTML = '';
+      (exercises[activeCat]||[]).forEach((ex, i)=>{
+        const el = document.createElement('div'); el.className='ex';
+        el.innerHTML = `
+          <div class="leftE">
+            <div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));display:flex;align-items:center;justify-content:center;font-weight:700">
+              ${activeCat[0]||'X'}
+            </div>
+            <div>
+              <div class="ex-name">${ex.name}</div>
+              <div class="ex-meta">${ex.kcal ?? '—'} kcal</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn small ghost" data-i="${i}" onclick="copyCalories(event)">Kopiraj kcal</button>
+            <button class="btn small" data-i="${i}" onclick="markExerciseDone(event)">Opravljeno ✓</button>
+          </div>
+        `;
+        exerciseList.appendChild(el);
+      });
+    }
+
+    // global functions used by onclick strings
+    window.copyCalories = (e)=>{
+      const i = e.currentTarget.dataset.i;
+      const kcal = exercises[activeCat][i].kcal || 0;
+      navigator.clipboard?.writeText(String(kcal)).then(()=>{ toast('kcal skopirano v clipboard'); }).catch(()=>{ toast('kcal: '+kcal); });
+    };
+
+    window.markExerciseDone = (e)=>{
+      const i = e.currentTarget.dataset.i;
+      const ex = exercises[activeCat][i];
+      toast(`Označeno kot opravljeno: ${ex.name} — izgorelo približno ${ex.kcal ?? '—'} kcal`);
+      // auto-assign new exercise: remove from top and add random suggestion to end (simple rotation)
+      suggestNewExerciseAfterComplete(activeCat, i);
+    };
+
+    function suggestNewExerciseAfterComplete(cat, idx){
+      // simple behavior: pick random from other categories
+      const keys = Object.keys(exercises).filter(k=>k!==cat);
+      const rndCat = keys[Math.floor(Math.random()*keys.length)];
+      const candidates = exercises[rndCat] || [];
+      if(candidates.length===0) return;
+      const rnd = candidates[Math.floor(Math.random()*candidates.length)];
+      // put suggested exercise at top of current category
+      exercises[cat].unshift({...rnd});
+      saveExercises();
+      renderExercises();
+      toast(`Nova predlagana vadba: ${rnd.name} (iz ${rndCat})`);
+    }
+
+    // add new exercise
+    addExerciseBtn.addEventListener('click', ()=>{
+      const name = newExerciseName.value.trim();
+      const kcal = Number(newExerciseCal.value) || 0;
+      if(!name) return toast('Vnesi ime vaje');
+      exercises[activeCat].push({name, kcal});
+      newExerciseName.value=''; newExerciseCal.value='';
+      saveExercises(); renderExercises();
+      toast('Vaja dodana');
+    });
+
+    shuffleBtn.addEventListener('click', ()=>{
+      // pick random exercise across categories and add to top of active
+      const cats = Object.keys(exercises);
+      const rndCat = cats[Math.floor(Math.random()*cats.length)];
+      const arr = exercises[rndCat];
+      const rnd = arr[Math.floor(Math.random()*arr.length)];
+      exercises[activeCat].unshift({...rnd});
+      saveExercises(); renderExercises();
+      toast('Predlagana nova vadba: '+rnd.name);
+    });
+
+    /* ============================
+         Tasks rendering & CRUD
+       ============================ */
+    function renderTasks(filter=''){
+      taskListEl.innerHTML = '';
+      const q = (filter||'').toLowerCase();
+      tasks.forEach(t=>{
+        if(q && !(t.title||'').toLowerCase().includes(q) && !(t.notes||'').toLowerCase().includes(q)) return;
+        const el = document.createElement('div');
+        el.className='task';
+        const checked = t.done ? '✓' : '';
+        el.innerHTML = `
+          <div class="check" data-id="${t.id}" onclick="toggleDone(event)">${checked}</div>
+          <div class="info">
+            <div class="title">${escapeHtml(t.title || '—')}</div>
+            <div class="meta">${t.notes ? escapeHtml(t.notes)+ ' • ' : ''}${t.due ? fmtDateLocal(t.due) + ' • ' : ''}Težavnost: ${t.diff ?? 0}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="pill">${t.done ? 'Končano' : (t.due ? timeUntil(t.due) : 'Brez roka')}</div>
+            <button class="btn ghost small" data-id="${t.id}" onclick="editTask(event)">Uredi</button>
+            <button class="btn ghost small" data-id="${t.id}" onclick="deleteTask(event)">Izbriši</button>
+          </div>
+        `;
+        taskListEl.appendChild(el);
+      });
+    }
+
+    function escapeHtml(s){ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+    // global toggle
+    window.toggleDone = (e)=>{
+      const id = e.currentTarget.dataset.id;
+      const t = tasks.find(x=>x.id===id);
+      if(!t) return;
+      t.done = !t.done;
+      saveTasks(); renderTasks(searchTask.value);
+      if(t.done){
+        // optional: suggest next task if none due soon
+        toast('Dobro opravljeno! Če želiš, sistem lahko doda podoben task.');
+      }
+    };
+
+    // edit
+    window.editTask = (e)=>{
+      const id = e.currentTarget.dataset.id;
+      const t = tasks.find(x=>x.id===id);
+      if(!t) return;
+      const newTitle = prompt('Uredi naslov naloge', t.title);
+      if(newTitle===null) return;
+      t.title = newTitle;
+      const newNotes = prompt('Uredi opombe', t.notes||'') ?? t.notes;
+      t.notes = newNotes;
+      const newDiff = prompt('Težavnost 1-100', t.diff||30);
+      if(newDiff!==null) t.diff = Math.min(100, Math.max(1, Number(newDiff)||1));
+      saveTasks(); renderTasks(searchTask.value);
+    };
+
+    window.deleteTask = (e)=>{
+      const id = e.currentTarget.dataset.id;
+      tasks = tasks.filter(x=>x.id!==id);
+      saveTasks(); renderTasks(searchTask.value);
+      toast('Naloga izbrisana');
+    };
+
+    addTaskBtn.addEventListener('click', ()=>{
+      const title = taskTitle.value.trim();
+      if(!title) return toast('Vnesi ime naloge');
+      const t = {
+        id: uid(), title,
+        notes: taskNotes.value.trim() || '',
+        due: taskDate.value ? new Date(taskDate.value).toISOString() : null,
+        diff: Number(taskDifficulty.value) || 1,
+        done: false,
+        created: new Date().toISOString()
+      };
+      tasks.unshift(t);
+      saveTasks(); renderTasks(searchTask.value);
+      // clear inputs
+      taskTitle.value=''; taskNotes.value=''; taskDate.value=''; taskDifficulty.value=30;
+      toast('Task dodan');
+    });
+
+    removeDoneBtn.addEventListener('click', ()=>{
+      tasks = tasks.filter(t=>!t.done);
+      saveTasks(); renderTasks(searchTask.value);
+      toast('Vse zaključene naloge odstranjene');
+    });
+
+    searchTask.addEventListener('input', ()=> renderTasks(searchTask.value));
+
+    /* ============================
+         Presets modal
+       ============================ */
+    openPresets.addEventListener('click', ()=>{ renderPresetGrid(); modal.classList.add('open'); });
+    closeModal.addEventListener('click', ()=> modal.classList.remove('open'));
+
+    function renderPresetGrid(){
+      presetGrid.innerHTML = '';
+      presets.forEach(p=>{
+        const d = document.createElement('div'); d.className='preset';
+        d.innerHTML = `<div style="font-weight:700">${p.title}</div><div style="font-size:13px;color:var(--muted)">${p.notes || ''}</div>`;
+        d.onclick = ()=>{ addPresetTask(p); };
+        presetGrid.appendChild(d);
+      });
+    }
+
+    function addPresetTask(p){
+      const t = {
+        id: uid(), title: p.title, notes: p.notes||'', due: null, diff: 30, done:false, created:new Date().toISOString()
+      };
+      tasks.unshift(t); saveTasks(); renderTasks(searchTask.value); toast('Predlog dodan kot Task'); modal.classList.remove('open');
+    }
+
+    /* ============================
+         Notifications & reminders
+       ============================ */
+    let notificationsEnabled = false;
+    async function requestNotificationPermission(){
+      if(!('Notification' in window)){
+        toast('Brskalnik ne podpira Notification API');
+        return;
+      }
+      const p = await Notification.requestPermission();
+      notificationsEnabled = (p === 'granted');
+      toast('Permission: ' + p);
+    }
+
+    requestNotify.addEventListener('click', requestNotificationPermission);
+
+    // background checker for due tasks (every 10s)
+    setInterval(()=> checkDueTasks(), 10000);
+    // also run at start
+    setTimeout(()=> checkDueTasks(), 1500);
+
+    function checkDueTasks(){
+      const now = Date.now();
+      tasks.forEach(t=>{
+        if(t.due && !t.notified && !t.done){
+          const dueTime = new Date(t.due).getTime();
+          // trigger when within next 60 seconds or past due
+          if(dueTime <= now + 60000){
+            notifyTask(t);
+            t.notified = true;
+            saveTasks();
+            renderTasks(searchTask.value);
+          }
+        }
+      });
+    }
+
+    function notifyTask(t){
+      const title = `Task: ${t.title}`;
+      const body = t.notes ? t.notes : (t.due ? 'Rok: ' + fmtDateLocal(t.due) : 'Čas za nalogo!');
+      if(notificationsEnabled && 'Notification' in window){
+        new Notification(title, { body, silent:false });
+      } else {
+        // in-app fallback
+        toast(`OPOMBA: ${t.title} — ${body}`);
+      }
+    }
+
+    /* ============================
+         Export / import / clear
+       ============================ */
+    exportBtn.addEventListener('click', ()=>{
+      const data = {tasks, exercises, quote: quoteEl.textContent};
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'chillzone-data.json'; a.click();
+      URL.revokeObjectURL(url);
+      toast('Podatki izvozili');
+    });
+
+    clearAll.addEventListener('click', ()=>{
+      if(confirm('Res želite izbrisati vse lokalne podatke (tasks & exercises)?')) {
+        tasks = []; exercises = defaultCategories;
+        saveTasks(); saveExercises(); renderExercises(); renderTasks();
+        toast('Lokalni podatki odstranjeni');
+      }
+    });
+
+    /* ============================
+         Helpers: toast & small utils
+       ============================ */
+    function toast(msg, ms=2100){
+      // simple temporary banner element
+      const b = document.createElement('div');
+      b.textContent = msg;
+      b.style.position='fixed';
+      b.style.bottom='20px';
+      b.style.left='50%';
+      b.style.transform='translateX(-50%)';
+      b.style.background='linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02))';
+      b.style.border='1px solid rgba(255,255,255,0.04)';
+      b.style.padding='10px 14px';
+      b.style.borderRadius='10px';
+      b.style.zIndex=9999;
+      document.body.appendChild(b);
+      setTimeout(()=> b.style.opacity='0.0', ms-400);
+      setTimeout(()=> document.body.removeChild(b), ms);
+    }
+
+    function timeUntil(iso){
+      if(!iso) return '';
+      const d = new Date(iso);
+      const diff = d - new Date();
+      if(diff < 0) return 'Zakasnjeno';
+      const m = Math.floor(diff/60000);
+      const h = Math.floor(m/60);
+      if(h>0) return `${h}h ${m%60}m`;
+      return `${m} min`;
+    }
+
+    /* ============================
+         Import presets (sample)
+       ============================ */
+    document.getElementById('importPresetsBtn').addEventListener('click', ()=>{
+      if(confirm('Uvoziš nekaj demo predlogov za hitri zagon?')) {
+        presets.slice(0,4).forEach(p=> {
+          tasks.unshift({id:uid(),title:p.title,notes:p.notes,due:null,diff:30,done:false,created:new Date().toISOString()});
+        });
+        saveTasks(); renderTasks();
+        toast('Predlogi uvoženi');
+      }
+    });
+
+    /* ============================
+         Misc: add quick preset
+       ============================ */
+    document.getElementById('addQuickPreset').addEventListener('click', ()=> modal.classList.add('open'));
+
+    /* ============================
+         Start up
+       ============================ */
+    function init(){
+      // render UI
+      renderTabs();
+      renderExercises();
+      renderTasks();
+
+      // fill quote
+      if(savedQuote) quoteEl.textContent = savedQuote;
+      else quoteEl.textContent = '"Vsak dan je nova priložnost — začni z enim korakom."';
+
+      // populate presets grid initially
+      renderPresetGrid();
+
+      // show sample toast
+      toast('Aplikacija naložena • Shrani bo v lokalno shrambo (localStorage).', 2000);
+    }
+
+    init();
+
+    /* ============================
+         Accessibility & keyboard shortcuts
+       ============================ */
+    window.addEventListener('keydown', (e)=>{
+      if(e.ctrlKey && e.key==='m'){ e.preventDefault(); document.getElementById('taskTitle').focus(); }
+      if(e.key==='?' || (e.shiftKey && e.key=='/')) alert('Tipke: Ctrl+M → novo polje za Task; Shift+?/→ ta help');
+    });
+
+    /* ============================
+         Final notes: saving quote editing
+       ============================ */
+    // Allow editing quote by double-click
+    quoteEl.addEventListener('dblclick', ()=>{
+      const newQ = prompt('Uredi motivacijski citat', quoteEl.textContent);
+      if(newQ!==null){
+        quoteEl.textContent = newQ;
+        localStorage.setItem(LS_KEYS.QUOTE, newQ);
+        toast('Citat shranjen');
+      }
+    });
+
+    // expose for debugging in console
+    window.cz = { tasks, exercises, save: ()=>{ saveTasks(); saveExercises(); } };
+
+  </script>
+</body>
+</html>
